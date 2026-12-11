@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -76,7 +76,22 @@ CREATE TABLE IF NOT EXISTS responses (
     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (impression, item, event)
 );
+CREATE TABLE IF NOT EXISTS shift_opens (
+    shift_id TEXT PRIMARY KEY,
+    station TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS shift_acceptances (
+    receipt_id TEXT PRIMARY KEY,
+    shift_id TEXT NOT NULL REFERENCES shift_opens(shift_id) ON DELETE CASCADE,
+    volunteer_id TEXT NOT NULL,
+    created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (shift_id, volunteer_id)
+);
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);
 CREATE INDEX IF NOT EXISTS journal_generation ON journal(generation, event DESC);
+CREATE INDEX IF NOT EXISTS shift_opens_by_version ON shift_opens(version, station);
+CREATE INDEX IF NOT EXISTS shift_acceptances_by_shift ON shift_acceptances(shift_id);
 """

@@ -58,6 +58,12 @@ def command_handler(args, service, actor):
         return service.preview(actor, body)
     if command == "feedback":
         return service.add_feedback(actor, body)
+    if command == "shift-open":
+        return service.open_shift(actor, body)
+    if command == "shift-accept":
+        return service.accept_shift(actor, body)
+    if command == "receipt":
+        return service.shift_receipt(actor, body.get("version"), body.get("previous"), body.get("weekend"))
     return service.edit(actor, command, body, args.key)
 
 

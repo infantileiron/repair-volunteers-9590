@@ -1,7 +1,7 @@
 from urllib.parse import parse_qs, urlsplit
 
 from app.errors import BusinessError, Missing, PayloadTooLarge
-from app.jsoncodec import MAX_BODY, load, object_value
+from app.jsoncodec import MAX_BODY, integer, load, object_value
 
 
 def read_body(handler):
@@ -55,7 +55,14 @@ def dispatch_get(service, actor, path, query):
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
         return service.measurements(actor, query_integer(query, "generation"))
+    if path == "/v1/receipt":
+        return _receipt(service, actor, query, query_integer(query, "version"))
     raise Missing("No such endpoint")
+
+
+def _receipt(service, actor, query, version):
+    previous = query_integer(query, "previous", optional=True)
+    return service.shift_receipt(actor, version, previous)
 
 
 def dispatch_post(service, actor, path, payload, key):
@@ -65,6 +72,17 @@ def dispatch_post(service, actor, path, payload, key):
         return service.preview(actor, payload)
     if path == "/v1/feedback":
         return service.add_feedback(actor, payload)
+    if path == "/v1/shift-open":
+        return service.open_shift(actor, payload)
+    if path == "/v1/shift-accept":
+        return service.accept_shift(actor, payload)
+    if path == "/v1/receipt":
+        body = object_value(payload)
+        version = integer(body.get("version"), "version", 1)
+        previous = body.get("previous")
+        if previous is not None:
+            previous = integer(previous, "previous", 1)
+        return service.shift_receipt(actor, version, previous, body.get("weekend"))
     commands = {"ingest", "stage", "publish", "rollback", "operate"}
     prefix = "/v1/"
     if path.startswith(prefix) and path[len(prefix):] in commands:

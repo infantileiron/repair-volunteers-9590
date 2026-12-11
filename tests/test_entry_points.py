@@ -24,6 +24,18 @@ class HttpTests(CatalogCase):
         self.thread.start()
         self.addCleanup(self.close_server)
         self.generation = self.seed()
+        self.trial()
+
+    def trial(self):
+        from app import receipts
+        with self.catalog.store.transaction(write=True) as db:
+            for version, rate in ((4, 0.5), (5, 0.75)):
+                for index in range(100):
+                    shift = f"east-{version}-{index}"
+                    receipts.open_shift(db, {"shift_id": shift, "station": "east", "version": version})
+                    if index < round(100 * rate):
+                        receipts.accept_shift(db, {"receipt_id": f"r-{shift}", "shift_id": shift,
+                                                   "volunteer_id": f"v-{index}"})
 
     def close_server(self):
         self.server.shutdown()
@@ -72,6 +84,22 @@ class HttpTests(CatalogCase):
         self.assertEqual(status, 400)
         status, _, _ = self.request("GET", "/v1/audit?after=1&after=2", PUBLISH_TOKEN)
         self.assertEqual(status, 400)
+
+    def test_shift_receipt_endpoints_and_role_gates(self):
+        status, _, body = self.request("GET", "/v1/receipt?version=5&previous=4", EDIT_TOKEN)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["actual_filled_shifts"], 75)
+        status, _, body = self.request("POST", "/v1/receipt", EDIT_TOKEN,
+                                       {"version": 5, "previous": 4, "weekend": {"east": 50}})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["per_hundred_shift_change"], 25.0)
+        self.assertEqual(self.request("GET", "/v1/receipt?version=5&previous=4", VIEW_TOKEN)[0], 403)
+        self.assertEqual(self.request("POST", "/v1/shift-open", VIEW_TOKEN,
+                                      {"shift_id": "x", "station": "east", "version": 5})[0], 403)
+        self.assertEqual(self.request("POST", "/v1/shift-open", EDIT_TOKEN,
+                                      {"shift_id": "x", "station": "east", "version": 5})[0], 200)
+        self.assertEqual(self.request("POST", "/v1/shift-accept", EDIT_TOKEN,
+                                      {"receipt_id": "rx", "shift_id": "x", "volunteer_id": "v"})[0], 200)
 
 
 class CliTests(CatalogCase):

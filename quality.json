@@ -115,6 +115,26 @@
         "tests/test_domain.py::VolunteersTests.test_availability_reports_affected_assignments",
         "tests/test_domain.py::VolunteersTests.test_invalid_clock_rejected"
       ]
+    },
+    {
+      "name": "补胎班接单回执与周末用版",
+      "paths": [
+        "app/receipts.py"
+      ],
+      "tests": [
+        "tests/test_receipts.py::ReceiptTests.test_version_fill_rates_are_flat_but_aggregate_climbs",
+        "tests/test_receipts.py::ReceiptTests.test_receipt_reports_weekend_change_and_actual_filled",
+        "tests/test_receipts.py::ReceiptTests.test_no_net_gain_keeps_previous_version",
+        "tests/test_receipts.py::ReceiptTests.test_trade_off_reports_cost_bearer",
+        "tests/test_receipts.py::ReceiptTests.test_weekend_plan_drives_the_per_hundred_change",
+        "tests/test_receipts.py::ReceiptTests.test_weekend_plan_changes_the_magnitude_of_a_real_move",
+        "tests/test_receipts.py::ReceiptTests.test_acceptance_replay_and_multi_volunteer_do_not_inflate",
+        "tests/test_receipts.py::ReceiptTests.test_late_acceptance_keeps_open_time_version",
+        "tests/test_receipts.py::ReceiptTests.test_conflicting_replay_and_unknown_shift",
+        "tests/test_receipts.py::ReceiptTests.test_viewer_is_gated_from_receipt_and_writes",
+        "tests/test_receipts.py::ReceiptTests.test_four_concurrent_readers_agree_and_finish_under_60ms",
+        "tests/test_receipts.py::ReceiptTests.test_snapshot_writes_between_reads_stay_reconciled"
+      ]
     }
   ],
   "pitfalls": [
@@ -153,6 +173,22 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "两站开班量占比漂移伪装成接单率提高",
+      "test": "tests/test_receipts.py::ReceiptTests.test_version_fill_rates_are_flat_but_aggregate_climbs"
+    },
+    {
+      "risk": "同一张接单回执重试或同一义工重复接单把班数算多",
+      "test": "tests/test_receipts.py::ReceiptTests.test_acceptance_replay_and_multi_volunteer_do_not_inflate"
+    },
+    {
+      "risk": "补录的晚到接单被记到查询时的新版本而不是开班时的版本",
+      "test": "tests/test_receipts.py::ReceiptTests.test_late_acceptance_keeps_open_time_version"
+    },
+    {
+      "risk": "并发查询时两站班数来自不同时点",
+      "test": "tests/test_receipts.py::ReceiptTests.test_four_concurrent_readers_agree_and_finish_under_60ms"
     }
   ]
 }

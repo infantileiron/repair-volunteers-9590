@@ -17,6 +17,10 @@
 | POST | /v1/publish | revision、expected_generation、可选校验字段 |
 | POST | /v1/rollback | expected_generation、target_generation |
 | POST | /v1/operate | command、payload、expected_generation |
+| POST | /v1/shift-open | shift_id、station、version，登记某版开出的一个班 |
+| POST | /v1/shift-accept | receipt_id、shift_id、volunteer_id，登记一次接单回执 |
+| GET | /v1/receipt | version、可选 previous，按周末分站班量给出用版建议 |
+| POST | /v1/receipt | version、可选 previous 与 weekend（站名到班数） |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
 

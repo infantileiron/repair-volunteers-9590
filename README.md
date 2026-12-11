@@ -13,6 +13,10 @@ python3 -m app deltas --limit 4
 python3 -m app --actor demo-viewer --role viewer search examples/query.json
 python3 -m app --actor demo-viewer --role viewer search examples/dirty-query.json
 python3 -m app operate examples/operation.json --key sample-operation
+python3 -m app shift-open examples/shift-open.json
+python3 -m app shift-accept examples/shift-accept.json
+# 回执需要第 4、5 两版都已开出班；examples/receipt.json 示例以周末 50/50 分站班量对比
+python3 -m app receipt examples/receipt.json
 python3 -m unittest
 ```
 

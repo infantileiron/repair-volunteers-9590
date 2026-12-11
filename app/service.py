@@ -1,4 +1,4 @@
-from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases
+from app import deltas, feedback, inventory, journal, observability, policies, receipts, release_checks, releases
 from app.access import Actor
 from app.db import Store
 from app.domain.contracts import COMMANDS, DEMOS, OTHER_POLICY, POLICY, PROFILE, RECORDS
@@ -75,6 +75,21 @@ class CatalogService:
         actor.require("feedback")
         with self.store.transaction(write=True) as db:
             return feedback.record(db, actor.name, payload)
+
+    def open_shift(self, actor, payload):
+        actor.require("edit")
+        with self.store.transaction(write=True) as db:
+            return receipts.open_shift(db, payload)
+
+    def accept_shift(self, actor, payload):
+        actor.require("edit")
+        with self.store.transaction(write=True) as db:
+            return receipts.accept_shift(db, payload)
+
+    def shift_receipt(self, actor, version, previous=None, weekend=None):
+        actor.require("preview")
+        with self.store.transaction() as db:
+            return receipts.receipt(db, version, previous, weekend)
 
     def edit(self, actor, action, body, key):
         actor.require("publish" if action in {"publish", "rollback"} else

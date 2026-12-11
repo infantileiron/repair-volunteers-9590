@@ -1,0 +1,8 @@
+{
+  "version": 5,
+  "previous": 4,
+  "weekend": {
+    "east": 50,
+    "west": 50
+  }
+}
