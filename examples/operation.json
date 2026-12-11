@@ -1,0 +1,14 @@
+{
+  "command": "replace-availability",
+  "payload": {
+    "id": "vol-qin",
+    "day": "2026-12-12",
+    "windows": [
+      [
+        780,
+        900
+      ]
+    ]
+  },
+  "expected_generation": 1
+}
